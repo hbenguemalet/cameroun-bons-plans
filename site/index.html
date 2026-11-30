@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vols pas chers France → Cameroun</title>
+<meta name="description" content="Les meilleurs prix de vols de France vers Douala et Yaoundé, jusqu'à 18 mois à l'avance, classés par prix et mis à jour toutes les 4 heures.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Vols pas chers France → Cameroun</h1>
+  <p class="sub">Départs de France vers <b>Douala (DLA)</b> et <b>Yaoundé (NSI)</b>, jusqu'à <b>18 mois à l'avance</b>. Classés par prix.</p>
+
+  <div id="demo" class="banner" hidden>⚠️ Données de démonstration fictives — ne pas utiliser pour réserver.</div>
+
+  <section class="months" aria-label="Meilleur prix par mois">
+    <div class="months-head">Meilleur prix par mois de départ <span class="hint">(clique un mois pour filtrer)</span></div>
+    <div id="bars" class="bars"></div>
+  </section>
+
+  <section class="filters">
+    <label>Départ <select id="f-origin"></select></label>
+    <label>Destination <select id="f-dest"></select></label>
+    <label>Type
+      <select id="f-type">
+        <option value="AR">Aller-retour</option>
+        <option value="AS">Aller simple</option>
+        <option value="">Tous</option>
+      </select>
+    </label>
+    <label>Mois <select id="f-month"></select></label>
+    <label>Séjour
+      <select id="f-stay">
+        <option value="">Toutes durées</option>
+        <option value="0-9">Moins de 10 jours</option>
+        <option value="10-16">10 à 16 jours</option>
+        <option value="17-24">17 à 24 jours</option>
+        <option value="25-35">25 à 35 jours</option>
+        <option value="36-999">Plus de 35 jours</option>
+      </select>
+    </label>
+    <label>Escales
+      <select id="f-stops">
+        <option value="">Toutes</option>
+        <option value="0">Direct</option>
+        <option value="1">1 escale max</option>
+      </select>
+    </label>
+    <label>Prix max <input id="f-price" type="number" min="0" step="10" placeholder="€"></label>
+    <button id="reset" type="button">Réinitialiser</button>
+    <span id="count" class="count"></span>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="dep">Départ</th>
+          <th data-sort="ret">Retour</th>
+          <th data-sort="nights">Séjour</th>
+          <th data-sort="dest">Destination</th>
+          <th data-sort="price" class="num sorted asc">Prix</th>
+          <th data-sort="orig">Depuis</th>
+          <th data-sort="stops">Escales</th>
+          <th data-sort="dur">Durée aller</th>
+          <th data-sort="air">Compagnie</th>
+          <th>Lien</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty" hidden>Aucune offre ne correspond à ces filtres.</div>
+  </div>
+  <button id="more" type="button" hidden>Afficher plus d'offres</button>
+
+  <p id="foot" class="foot"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
