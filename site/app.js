@@ -4,22 +4,6 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 
-// Bouton « Installer » (Chrome Android)
-let installEvent = null;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  installEvent = e;
-  $("install").hidden = false;
-});
-window.addEventListener("appinstalled", () => { $("install").hidden = true; });
-$("install-btn").addEventListener("click", async () => {
-  if (!installEvent) return;
-  installEvent.prompt();
-  await installEvent.userChoice;
-  installEvent = null;
-  $("install").hidden = true;
-});
-
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignoré */ } },

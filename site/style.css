@@ -23,8 +23,6 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: 17px; }
 
 .banner { background: var(--warn-bg); color: var(--warn-ink); padding: 12px 14px; border-radius: 12px; margin-bottom: 16px; font-weight: 600; }
-.install { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 17px; }
-.install button { flex: none; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; min-height: 48px; padding: 0 18px; font: inherit; font-weight: 700; }
 
 .step { margin-bottom: 20px; }
 .q { display: block; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
