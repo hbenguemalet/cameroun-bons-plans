@@ -3,78 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vols pas chers France → Cameroun</title>
-<meta name="description" content="Les meilleurs prix de vols de France vers Douala et Yaoundé, jusqu'à 18 mois à l'avance, classés par prix et mis à jour toutes les 4 heures.">
+<title>Vols pas chers vers le Cameroun</title>
+<meta name="description" content="Les vols les moins chers de France vers Douala et Yaoundé, jusqu'à 18 mois à l'avance, du moins cher au plus cher. Mis à jour toutes les 4 heures.">
+<meta name="theme-color" content="#0b7a4b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>Vols pas chers France → Cameroun</h1>
-  <p class="sub">Départs de France vers <b>Douala (DLA)</b> et <b>Yaoundé (NSI)</b>, jusqu'à <b>18 mois à l'avance</b>. Classés par prix.</p>
+  <header>
+    <img src="icons/icon-192.png" alt="" class="logo" width="56" height="56">
+    <div>
+      <h1>Vols pas chers vers le Cameroun</h1>
+      <p class="sub">Depuis la France. Les moins chers en premier.</p>
+    </div>
+  </header>
 
-  <div id="demo" class="banner" hidden>⚠️ Données de démonstration fictives — ne pas utiliser pour réserver.</div>
-
-  <section class="months" aria-label="Meilleur prix par mois">
-    <div class="months-head">Meilleur prix par mois de départ <span class="hint">(clique un mois pour filtrer)</span></div>
-    <div id="bars" class="bars"></div>
-  </section>
-
-  <section class="filters">
-    <label>Départ <select id="f-origin"></select></label>
-    <label>Destination <select id="f-dest"></select></label>
-    <label>Type
-      <select id="f-type">
-        <option value="AR">Aller-retour</option>
-        <option value="AS">Aller simple</option>
-        <option value="">Tous</option>
-      </select>
-    </label>
-    <label>Mois <select id="f-month"></select></label>
-    <label>Séjour
-      <select id="f-stay">
-        <option value="">Toutes durées</option>
-        <option value="0-9">Moins de 10 jours</option>
-        <option value="10-16">10 à 16 jours</option>
-        <option value="17-24">17 à 24 jours</option>
-        <option value="25-35">25 à 35 jours</option>
-        <option value="36-999">Plus de 35 jours</option>
-      </select>
-    </label>
-    <label>Escales
-      <select id="f-stops">
-        <option value="">Toutes</option>
-        <option value="0">Direct</option>
-        <option value="1">1 escale max</option>
-      </select>
-    </label>
-    <label>Prix max <input id="f-price" type="number" min="0" step="10" placeholder="€"></label>
-    <button id="reset" type="button">Réinitialiser</button>
-    <span id="count" class="count"></span>
-  </section>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th data-sort="dep">Départ</th>
-          <th data-sort="ret">Retour</th>
-          <th data-sort="nights">Séjour</th>
-          <th data-sort="dest">Destination</th>
-          <th data-sort="price" class="num sorted asc">Prix</th>
-          <th data-sort="orig">Depuis</th>
-          <th data-sort="stops">Escales</th>
-          <th data-sort="dur">Durée aller</th>
-          <th data-sort="air">Compagnie</th>
-          <th>Lien</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <div id="empty" class="empty" hidden>Aucune offre ne correspond à ces filtres.</div>
+  <div id="install" class="install" hidden>
+    <span>📱 Mettre ce site sur l'écran d'accueil de mon téléphone</span>
+    <button id="install-btn" type="button">Installer</button>
   </div>
-  <button id="more" type="button" hidden>Afficher plus d'offres</button>
+
+  <div id="demo" class="banner" hidden>⚠️ Données de démonstration : ces prix sont fictifs, ne pas réserver.</div>
+
+  <section class="step">
+    <label for="f-origin" class="q">1. Je pars de quelle ville ?</label>
+    <select id="f-origin"></select>
+  </section>
+
+  <section class="step">
+    <div class="q" id="q-month">2. Quand je veux partir ?</div>
+    <div id="months" class="months" role="group" aria-labelledby="q-month"></div>
+    <p class="hint">Touchez un mois pour voir seulement ses vols. Faites glisser vers la droite pour voir les mois suivants.</p>
+  </section>
+
+  <details id="more" class="more">
+    <summary>Plus de choix (facultatif)</summary>
+    <div class="more-grid">
+      <label>Aller-retour ou aller simple ?
+        <select id="f-type">
+          <option value="AR">Aller-retour</option>
+          <option value="AS">Aller simple</option>
+          <option value="">Les deux</option>
+        </select>
+      </label>
+      <label>Ville d'arrivée
+        <select id="f-dest"></select>
+      </label>
+      <label>Durée du séjour
+        <select id="f-stay">
+          <option value="">Peu importe</option>
+          <option value="0-9">Moins de 10 jours</option>
+          <option value="10-16">10 à 16 jours</option>
+          <option value="17-24">17 à 24 jours</option>
+          <option value="25-35">25 à 35 jours</option>
+          <option value="36-999">Plus de 35 jours</option>
+        </select>
+      </label>
+      <label>Escales
+        <select id="f-stops">
+          <option value="">Peu importe</option>
+          <option value="0">Vol direct seulement</option>
+          <option value="1">1 escale maximum</option>
+        </select>
+      </label>
+      <label>Prix maximum (en €)
+        <input id="f-price" type="number" inputmode="numeric" min="0" step="50" placeholder="Pas de limite">
+      </label>
+      <label>Classer par
+        <select id="f-sort">
+          <option value="price">Prix (le moins cher d'abord)</option>
+          <option value="date">Date de départ</option>
+        </select>
+      </label>
+    </div>
+    <button id="reset" type="button" class="link-btn">Tout remettre à zéro</button>
+  </details>
+
+  <h2 id="count" aria-live="polite"></h2>
+  <div id="list" class="list"></div>
+
+  <div id="empty" class="empty" hidden>
+    <p>Aucun vol trouvé avec ces choix.</p>
+    <button id="reset2" type="button" class="big">Voir tous les vols</button>
+  </div>
+
+  <button id="more-btn" type="button" class="big secondary" hidden>Voir plus de vols</button>
 
   <p id="foot" class="foot"></p>
+  <noscript><p class="banner">Ce site a besoin de JavaScript pour afficher les vols.</p></noscript>
 </main>
 <script src="app.js"></script>
 </body>
