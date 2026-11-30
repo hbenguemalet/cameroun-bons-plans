@@ -3,7 +3,8 @@
 Site statique (inspiré de louishanquiez.fr/weekends) qui liste les meilleurs prix de vols depuis la France vers **Douala (DLA)** et **Yaoundé (NSI)**, jusqu'à **18 mois à l'avance**, classés par prix, avec :
 
 - un graphique « meilleur prix par mois » (clic = filtre sur le mois) pour comparer toute la période d'un coup d'œil ;
-- filtres : ville de départ, destination, aller-retour / aller simple, mois, durée du séjour, escales, prix max ;
+- filtres : ville de départ, destination, mois, dates de départ et de retour, prix min/max, durée du séjour, escales, compagnie ;
+- chaque vol a des boutons de réservation (Google Flights, Aviasales, Skyscanner, Kayak) pré-remplis avec le trajet et les dates exacts ;
 - tri par n'importe quelle colonne (prix croissant par défaut) ;
 - données rafraîchies **toutes les 4 heures** par GitHub Actions, puis déployées sur GitHub Pages.
 

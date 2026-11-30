@@ -45,6 +45,22 @@ const store = {
   const { meta, deals } = data;
   if (meta.demo) $("demo").hidden = false;
 
+  // ---- Liens de réservation (générés pour chaque vol : dates + trajet exacts) ----
+  const MARKER = meta.marker || "";
+  const ddmm = (s) => s.slice(8, 10) + s.slice(5, 7);
+  const yymmdd = (s) => s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10);
+  function links(d) {
+    const dep = d.dep.slice(0, 10), ret = d.type === "AR" && d.ret ? d.ret.slice(0, 10) : null;
+    const gf = "https://www.google.com/travel/flights?hl=fr&gl=fr&curr=EUR&q=" +
+      encodeURIComponent(`Flights from ${d.o} to ${d.d} on ${dep}${ret ? ` through ${ret}` : " one way"}`);
+    const sky = `https://www.skyscanner.fr/transport/vols/${d.o.toLowerCase()}/${d.d.toLowerCase()}/${yymmdd(dep)}/${ret ? yymmdd(ret) + "/" : ""}` +
+      `?adultsv2=1&cabinclass=economy&currency=EUR&rtn=${ret ? 1 : 0}`;
+    const kay = `https://www.kayak.fr/flights/${d.o}-${d.d}/${dep}${ret ? "/" + ret : ""}/1adults?sort=price_a`;
+    let av = d.av || `https://www.aviasales.com/search/${d.o}${ddmm(dep)}${d.d}${ret ? ddmm(ret) : ""}1`;
+    if (MARKER && !av.includes("marker=")) av += (av.includes("?") ? "&" : "?") + "marker=" + encodeURIComponent(MARKER);
+    return { gf, sky, kay, av };
+  }
+
   const fmtDate = (s) => cap(longDate.format(new Date(s.slice(0, 10) + "T00:00:00Z")));
   const fmtHour = (s) => (s && s.length > 10 ? s.slice(11, 16).replace(":", " h ") : "");
   const fmtDur = (m) => (m == null ? "" : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`);
@@ -64,12 +80,18 @@ const store = {
   $("f-dest").innerHTML = opts(dests.map((d) => [d, `${meta.destinations[d] || d}`]), "Douala ou Yaoundé");
 
   // Préférences mémorisées
-  const DEFAULTS = { origin: "", month: "", type: "AR", dest: "", stay: "", stops: "", price: "", sort: "price" };
+  const airlinesUsed = [...new Set(deals.map((d) => d.air).filter(Boolean))]
+    .sort((a, b) => ((meta.airlines && meta.airlines[a]) || a).localeCompare((meta.airlines && meta.airlines[b]) || b));
+  $("f-air").innerHTML = opts(airlinesUsed.map((a) => [a, (meta.airlines && meta.airlines[a]) || a]), "Toutes les compagnies");
+  const allDates = deals.map((d) => d.dep.slice(0, 10)).sort();
+  ["f-depfrom", "f-depto", "f-retto"].forEach((id) => { $(id).min = allDates[0]; $(id).max = "2100-01-01"; });
+  const DEFAULTS = { origin: "", month: "", type: "AR", dest: "", stay: "", stops: "", pmin: "", price: "", air: "", depFrom: "", depTo: "", retTo: "", sort: "price" };
+  const TRANSIENT = ["depFrom", "depTo", "retTo"]; // dates : non mémorisées (périmées d'une visite à l'autre)
   let prefs = { ...DEFAULTS };
   try { Object.assign(prefs, JSON.parse(store.get("prefs") || "{}")); } catch { /* ignoré */ }
   if (prefs.origin && !origins.includes(prefs.origin)) prefs.origin = "";
   if (prefs.month && !months.includes(prefs.month)) prefs.month = "";
-  const fields = { origin: "f-origin", dest: "f-dest", type: "f-type", stay: "f-stay", stops: "f-stops", price: "f-price", sort: "f-sort" };
+  const fields = { origin: "f-origin", dest: "f-dest", type: "f-type", stay: "f-stay", stops: "f-stops", pmin: "f-pmin", price: "f-price", air: "f-air", depFrom: "f-depfrom", depTo: "f-depto", retTo: "f-retto", sort: "f-sort" };
   const syncInputs = () => Object.entries(fields).forEach(([k, id]) => ($(id).value = prefs[k]));
   syncInputs();
 
@@ -78,6 +100,7 @@ const store = {
   function filter(skipMonth) {
     const [smin, smax] = prefs.stay ? prefs.stay.split("-").map(Number) : [0, 1e9];
     const pmax = prefs.price ? +prefs.price : Infinity;
+    const pmin = prefs.pmin ? +prefs.pmin : 0;
     return deals.filter(
       (d) =>
         (!prefs.origin || d.o === prefs.origin) &&
@@ -86,6 +109,11 @@ const store = {
         (skipMonth || !prefs.month || d.month === prefs.month) &&
         (!prefs.stay || (d.nights != null && d.nights >= smin && d.nights <= smax)) &&
         (prefs.stops === "" || d.maxStops <= +prefs.stops) &&
+        (!prefs.air || d.air === prefs.air) &&
+        (!prefs.depFrom || d.dep.slice(0, 10) >= prefs.depFrom) &&
+        (!prefs.depTo || d.dep.slice(0, 10) <= prefs.depTo) &&
+        (!prefs.retTo || (d.ret && d.ret.slice(0, 10) <= prefs.retTo)) &&
+        d.price >= pmin &&
         d.price <= pmax
     );
   }
@@ -111,7 +139,12 @@ const store = {
   function renderList() {
     const list = filter(false);
     if (prefs.sort === "date") list.sort((a, b) => (a.dep < b.dep ? -1 : a.dep > b.dep ? 1 : a.price - b.price));
+    else if (prefs.sort === "stay") list.sort((a, b) => (b.nights ?? -1) - (a.nights ?? -1) || a.price - b.price);
+    else if (prefs.sort === "dur") list.sort((a, b) => (a.dur ?? 1e9) - (b.dur ?? 1e9) || a.price - b.price);
     else list.sort((a, b) => a.price - b.price);
+
+    const nActive = Object.keys(DEFAULTS).filter((k) => !["month", "sort", "origin", "type"].includes(k) && prefs[k] !== DEFAULTS[k]).length;
+    $("filters-n").textContent = nActive ? ` (${nActive} actif${nActive > 1 ? "s" : ""})` : "";
 
     $("count").textContent = list.length
       ? `${list.length.toLocaleString("fr-FR")} vol${list.length > 1 ? "s" : ""} trouvé${list.length > 1 ? "s" : ""}`
@@ -123,6 +156,7 @@ const store = {
       const cls = d.maxStops === 0 ? "" : d.maxStops === 1 ? "s1" : "s2";
       const air = (meta.airlines && meta.airlines[d.air]) || d.air || "";
       const isBest = i === 0 && prefs.sort === "price";
+      const L = links(d);
       const dep = fmtHour(d.dep);
       const ret = fmtHour(d.ret);
       const facts = [
@@ -139,14 +173,18 @@ const store = {
         </div>
         <ul class="facts">${facts}</ul>
         ${stops ? `<span class="tag ${cls}">${stops}</span>` : ""}
-        <a class="go" href="${d.gf}" target="_blank" rel="noopener">Voir ce vol →</a>
-        ${d.av ? `<a class="alt" href="${d.av}" target="_blank" rel="noopener">ou voir sur Aviasales</a>` : ""}
+        <a class="go" href="${L.gf}" target="_blank" rel="noopener noreferrer">Réserver sur Google Flights →</a>
+        <div class="alts"><span>Ou réserver via :</span>
+          <a href="${L.av}" target="_blank" rel="noopener noreferrer sponsored">Aviasales</a>
+          <a href="${L.sky}" target="_blank" rel="noopener noreferrer">Skyscanner</a>
+          <a href="${L.kay}" target="_blank" rel="noopener noreferrer">Kayak</a>
+        </div>
       </article>`;
     }).join("");
     $("more-btn").hidden = list.length <= shown;
   }
 
-  const save = () => store.set("prefs", JSON.stringify(prefs));
+  const save = () => store.set("prefs", JSON.stringify(Object.fromEntries(Object.entries(prefs).filter(([k]) => !TRANSIENT.includes(k)))));
   const refresh = () => { shown = PAGE; save(); renderMonths(); renderList(); };
 
   Object.entries(fields).forEach(([k, id]) =>
@@ -169,7 +207,7 @@ const store = {
   const ago = hours < 1 ? "il y a moins d'une heure" : hours < 24 ? `il y a ${hours} heure${hours > 1 ? "s" : ""}` : `il y a ${Math.round(hours / 24)} jour(s)`;
   $("foot").textContent =
     `Prix mis à jour ${ago} (le site se met à jour tout seul toutes les 4 heures). ` +
-    `Les prix peuvent avoir changé : vérifiez-les en touchant « Voir ce vol » avant de réserver.`;
+    `Prix indicatifs : le tarif définitif s'affiche sur le site de réservation (Google Flights, Aviasales…), où vous payez directement la compagnie ou l'agence.`;
 
   refresh();
 })();

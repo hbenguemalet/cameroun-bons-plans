@@ -30,7 +30,7 @@ h1 { margin: 0; font-size: 24px; line-height: 1.2; }
 .q { display: block; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
 .hint { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 
-select, input[type=number] {
+select, input[type=number], input[type=date] {
   width: 100%; min-height: 56px; font: inherit; color: var(--ink); background: var(--card);
   border: 2px solid var(--line); border-radius: 12px; padding: 0 14px;
 }
@@ -78,7 +78,8 @@ h2 { font-size: 21px; margin: 0 0 12px; }
 @media (prefers-color-scheme: dark) { .tag.s1 { background: #1b2a44; color: #9bbcf5; } .tag.s2 { background: #2d1f44; color: #d1b0f5; } }
 .go { display: flex; align-items: center; justify-content: center; margin-top: 14px; min-height: 58px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 20px; text-decoration: none; }
 .go:active { filter: brightness(.9); }
-.alt { display: block; text-align: center; margin-top: 8px; font-size: 15px; color: var(--muted); }
+.alts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 15px; color: var(--muted); }
+.alts a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border: 2px solid var(--line); border-radius: 12px; color: var(--accent); font-weight: 700; text-decoration: none; background: var(--card); }
 
 .empty { text-align: center; padding: 28px 12px; }
 .empty p { font-size: 20px; }

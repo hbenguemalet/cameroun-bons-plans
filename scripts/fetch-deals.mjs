@@ -67,9 +67,6 @@ function toDeal(r, oneWay) {
   const o = r.origin;
   const d = r.destination === "YAO" ? "NSI" : r.destination; // YAO = code ville de Yaoundé
   const oa = r.origin_airport || null;
-  const gf =
-    `https://www.google.com/travel/flights?hl=fr&curr=EUR&q=` +
-    encodeURIComponent(`Vols de ${o} à ${d} le ${dep}${ret ? ` retour le ${ret}` : ""}`);
   let link = r.link ? `https://www.aviasales.com${r.link}` : null;
   if (link && MARKER) link += (link.includes("?") ? "&" : "?") + `marker=${encodeURIComponent(MARKER)}`;
   return {
@@ -86,7 +83,6 @@ function toDeal(r, oneWay) {
     dur: r.duration_to ?? r.duration ?? null,
     durBack: r.duration_back ?? null,
     type: oneWay ? "AS" : "AR",
-    gf,
     av: link,
   };
 }
@@ -147,16 +143,13 @@ for (const origin of Object.keys(ORIGINS))
         const ret = r.return_date || null;
         if (!dep || typeof r.value !== "number" || dep < today || dep > maxDate) continue;
         if (!oneWay && !ret) continue;
-        const gf =
-          `https://www.google.com/travel/flights?hl=fr&curr=EUR&q=` +
-          encodeURIComponent(`Vols de ${origin} à ${destination} le ${dep}${ret ? ` retour le ${ret}` : ""}`);
         deals.push({
           o: origin, oa: null, d: destination, dep, ret,
           nights: ret ? Math.round((Date.parse(ret) - Date.parse(dep)) / 86400000) : null,
           price: Math.round(r.value * 100) / 100, air: null,
           stops: typeof r.number_of_changes === "number" ? r.number_of_changes : null,
           stopsBack: oneWay || typeof r.number_of_changes !== "number" ? null : r.number_of_changes,
-          dur: null, durBack: null, type: oneWay ? "AS" : "AR", gf, av: null,
+          dur: null, durBack: null, type: oneWay ? "AS" : "AR", av: null,
         });
         extra++;
       }
@@ -181,6 +174,7 @@ const out = {
   meta: {
     generatedAt: new Date().toISOString(),
     demo: false,
+    marker: MARKER,
     source: "Travelpayouts / Aviasales (prix en cache, collectés auprès des recherches récentes)",
     horizonMonths: MONTHS_AHEAD,
     origins: ORIGINS,

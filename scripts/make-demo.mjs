@@ -37,7 +37,6 @@ for (const o of Object.keys(ORIGINS)) {
           air: pick(airlines), stops, stopsBack: oneWay ? null : stops,
           dur: 400 + stops * 240 + Math.floor(rnd() * 200), durBack: oneWay ? null : 420 + stops * 240,
           type: oneWay ? "AS" : "AR",
-          gf: `https://www.google.com/travel/flights?hl=fr&curr=EUR&q=${encodeURIComponent(`Vols de ${o} à ${d} le ${dd(dep)}`)}`,
           av: null,
         });
       }
