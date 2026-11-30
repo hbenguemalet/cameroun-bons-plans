@@ -1,8 +1,8 @@
 // Service worker : l'appli s'ouvre hors-ligne, et les prix sont toujours rechargés
 // depuis le réseau en priorité (dernier jeu de données en cache si pas de connexion).
-const VERSION = "v2";
-const SHELL = `shell-${VERSION}`;
-const DATA = `data-${VERSION}`;
+const VERSION = "v3";
+const SHELL = `cm-shell-${VERSION}`;
+const DATA = `cm-data-${VERSION}`;
 const SHELL_FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -12,7 +12,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== DATA).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith("re-") && k !== SHELL && k !== DATA).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
