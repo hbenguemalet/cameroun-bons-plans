@@ -63,8 +63,10 @@ function toDeal(r, oneWay) {
   const ret = r.return_at ? r.return_at.slice(0, 10) : null;
   if (!oneWay && !ret) return null;
   const nights = ret ? Math.round((Date.parse(ret) - Date.parse(dep)) / 86400000) : null;
-  const o = r.origin_airport || r.origin;
-  const d = r.destination_airport || r.destination;
+  // codes "ville" (PAR, DLA…) pour regrouper les aéroports d'une même ville
+  const o = r.origin;
+  const d = r.destination;
+  const oa = r.origin_airport || null;
   const gf =
     `https://www.google.com/travel/flights?hl=fr&curr=EUR&q=` +
     encodeURIComponent(`Vols de ${o} à ${d} le ${dep}${ret ? ` retour le ${ret}` : ""}`);
@@ -72,6 +74,7 @@ function toDeal(r, oneWay) {
   if (link && MARKER) link += (link.includes("?") ? "&" : "?") + `marker=${encodeURIComponent(MARKER)}`;
   return {
     o,
+    oa,
     d,
     dep: r.departure_at.slice(0, 16),
     ret: r.return_at ? r.return_at.slice(0, 16) : null,
@@ -118,21 +121,61 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
+// --- Source complémentaire : derniers prix trouvés (v2/prices/latest), plus de couverture ---
+async function latest(origin, destination, oneWay) {
+  const params = new URLSearchParams({
+    origin, destination, currency: "eur", period_type: "year", one_way: String(oneWay),
+    page: "1", limit: "1000", sorting: "price", show_to_affiliates: "true", token: TOKEN,
+  });
+  try {
+    const res = await fetch(`https://api.travelpayouts.com/v2/prices/latest?${params}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    return Array.isArray(json.data) ? json.data : [];
+  } catch (e) {
+    console.warn(`  ! latest ${origin}-${destination} ${oneWay ? "AS" : "AR"} : ${e.message}`);
+    return [];
+  }
+}
+let extra = 0;
+for (const origin of Object.keys(ORIGINS))
+  for (const destination of Object.keys(DESTINATIONS))
+    for (const oneWay of [false, true]) {
+      const rows = await latest(origin, destination, oneWay);
+      for (const r of rows) {
+        const dep = r.depart_date;
+        const ret = r.return_date || null;
+        if (!dep || typeof r.value !== "number" || dep < today || dep > maxDate) continue;
+        if (!oneWay && !ret) continue;
+        const gf =
+          `https://www.google.com/travel/flights?hl=fr&curr=EUR&q=` +
+          encodeURIComponent(`Vols de ${origin} à ${destination} le ${dep}${ret ? ` retour le ${ret}` : ""}`);
+        deals.push({
+          o: origin, oa: null, d: destination, dep, ret,
+          nights: ret ? Math.round((Date.parse(ret) - Date.parse(dep)) / 86400000) : null,
+          price: Math.round(r.value * 100) / 100, air: null,
+          stops: typeof r.number_of_changes === "number" ? r.number_of_changes : null,
+          stopsBack: oneWay || typeof r.number_of_changes !== "number" ? null : r.number_of_changes,
+          dur: null, durBack: null, type: oneWay ? "AS" : "AR", gf, av: null,
+        });
+        extra++;
+      }
+      await sleep(120);
+    }
+console.log(`Source complémentaire : ${extra} offres.`);
+
 if (failed > jobs.length / 2) {
   console.error(`Trop d'échecs (${failed}/${jobs.length}) — on n'écrase pas les données.`);
   process.exit(1);
 }
 
-// Dédoublonnage
-const seen = new Set();
-const unique = deals
-  .filter((d) => {
-    const k = [d.o, d.d, d.dep, d.ret, d.price, d.air, d.type].join("|");
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  })
-  .sort((a, b) => a.price - b.price);
+// Dédoublonnage : une seule offre (la moins chère, la plus détaillée) par départ/retour/trajet
+const best = new Map();
+for (const d of deals.sort((a, b) => a.price - b.price || (b.air ? 1 : 0) - (a.air ? 1 : 0))) {
+  const k = [d.o, d.d, d.dep.slice(0, 10), (d.ret || "").slice(0, 10), d.type].join("|");
+  if (!best.has(k)) best.set(k, d);
+}
+const unique = [...best.values()].sort((a, b) => a.price - b.price);
 
 const out = {
   meta: {

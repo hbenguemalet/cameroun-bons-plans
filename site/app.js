@@ -134,7 +134,7 @@ const store = {
       return `<article class="card${isBest ? " best" : ""}">
         ${isBest ? '<div class="ribbon">★ Le moins cher</div>' : ""}
         <div class="top">
-          <div><div class="dest">${meta.destinations[d.d] || d.d}</div><div class="from">depuis ${meta.origins[d.o] || d.o}</div></div>
+          <div><div class="dest">${meta.destinations[d.d] || d.d}</div><div class="from">depuis ${meta.origins[d.o] || d.o}${d.oa && d.oa !== d.o ? ` (${d.oa})` : ""}</div></div>
           <div class="price"><b>${eur.format(d.price)}</b><small>${d.type === "AS" ? "aller simple" : "aller-retour"}</small></div>
         </div>
         <ul class="facts">${facts}</ul>

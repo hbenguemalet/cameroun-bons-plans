@@ -52,6 +52,16 @@ export const AIRLINES = {
   OS: "Austrian",
   AZ: "ITA Airways",
   "5O": "ASL Airlines",
+  TO: "Transavia France",
+  W4: "Wizz Air",
+  FR: "Ryanair",
+  U2: "easyJet",
+  AC: "Air Canada",
+  RJ: "Royal Jordanian",
+  ME: "Middle East Airlines",
+  GF: "Gulf Air",
+  WY: "Oman Air",
+  AW: "Africa World Airlines",
 };
 
 // Dates utilitaires (UTC pour éviter les surprises de fuseau)
