@@ -65,7 +65,7 @@ function toDeal(r, oneWay) {
   const nights = ret ? Math.round((Date.parse(ret) - Date.parse(dep)) / 86400000) : null;
   // codes "ville" (PAR, DLA…) pour regrouper les aéroports d'une même ville
   const o = r.origin;
-  const d = r.destination;
+  const d = r.destination === "YAO" ? "NSI" : r.destination; // YAO = code ville de Yaoundé
   const oa = r.origin_airport || null;
   const gf =
     `https://www.google.com/travel/flights?hl=fr&curr=EUR&q=` +
