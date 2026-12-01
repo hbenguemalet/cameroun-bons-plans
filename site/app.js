@@ -82,6 +82,8 @@ const store = {
   syncInputs();
 
   let shown = PAGE;
+  const hours0 = Math.max(0, Math.round((Date.now() - new Date(meta.generatedAt).getTime()) / 3600000));
+  const ago = hours0 < 1 ? "il y a moins d'une heure" : hours0 < 24 ? `il y a ${hours0} heure${hours0 > 1 ? "s" : ""}` : `il y a ${Math.round(hours0 / 24)} jour(s)`;
 
   function filter(skipMonth) {
     const [smin, smax] = prefs.stay ? prefs.stay.split("-").map(Number) : [0, 1e9];
@@ -155,13 +157,14 @@ const store = {
         ${isBest ? '<div class="ribbon">★ Le moins cher</div>' : ""}
         <div class="top">
           <div><div class="dest">${meta.destinations[d.d] || d.d}</div><div class="from">depuis ${meta.origins[d.o] || d.o}${d.oa && d.oa !== d.o ? ` (${d.oa})` : ""}</div></div>
-          <div class="price"><b>${eur.format(d.price)}</b><small>${d.type === "AS" ? "aller simple" : "aller-retour"}</small></div>
+          <div class="price"><b>${eur.format(d.price)}</b><small>${d.type === "AS" ? "aller simple" : "aller-retour"} · prix repéré</small></div>
         </div>
         <ul class="facts">${facts}</ul>
         ${stops ? `<span class="tag ${cls}">${stops}</span>` : ""}
         ${L.exact
-          ? `<a class="go" href="${L.av}" target="_blank" rel="noopener noreferrer sponsored">Réserver CE vol à ${eur.format(d.price)} →</a>`
-          : `<a class="go" href="${L.gf}" target="_blank" rel="noopener noreferrer">Voir ces dates sur Google Flights →</a>`}
+          ? `<a class="go" href="${L.av}" target="_blank" rel="noopener noreferrer sponsored">Voir ce vol et son prix actuel →</a>`
+          : `<a class="go" href="${L.gf}" target="_blank" rel="noopener noreferrer">Voir le prix actuel sur Google Flights →</a>`}
+        <p class="note">Prix issu de recherches récentes sur Aviasales (collecté ${ago}) : le tarif en direct peut être plus élevé ou plus bas.</p>
         <div class="alts"><span>Ou comparer sur :</span>
           ${L.exact ? `<a href="${L.gf}" target="_blank" rel="noopener noreferrer">Google Flights</a>` : `<a href="${L.av}" target="_blank" rel="noopener noreferrer sponsored">Aviasales</a>`}
           <a href="${L.sky}" target="_blank" rel="noopener noreferrer">Skyscanner</a>
@@ -190,12 +193,9 @@ const store = {
   $("reset2").onclick = reset;
   $("more-btn").onclick = () => { shown += PAGE; renderList(); };
 
-  // Fraîcheur des données, en mots simples
-  const hours = Math.max(0, Math.round((Date.now() - new Date(meta.generatedAt).getTime()) / 3600000));
-  const ago = hours < 1 ? "il y a moins d'une heure" : hours < 24 ? `il y a ${hours} heure${hours > 1 ? "s" : ""}` : `il y a ${Math.round(hours / 24)} jour(s)`;
   $("foot").textContent =
     `Prix mis à jour ${ago} (le site se met à jour tout seul toutes les 4 heures). ` +
-    `Le bouton « Réserver CE vol » ouvre exactement le billet repéré (mêmes dates, même compagnie) ; sans lui, le bouton ouvre la recherche sur ces dates. Le tarif définitif s'affiche sur le site de réservation, où vous payez directement.`;
+    `Les prix sont des tarifs repérés récemment (cache Aviasales), pas des prix en direct : le tarif définitif s'affiche sur le site de réservation, où vous payez directement.`;
 
   refresh();
 })();

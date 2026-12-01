@@ -1,6 +1,6 @@
 // Service worker : l'appli s'ouvre hors-ligne, et les prix sont toujours rechargés
 // depuis le réseau en priorité (dernier jeu de données en cache si pas de connexion).
-const VERSION = "v6";
+const VERSION = "v7";
 const SHELL = `cm-shell-${VERSION}`;
 const DATA = `cm-data-${VERSION}`;
 const SHELL_FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
