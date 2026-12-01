@@ -35,14 +35,16 @@ const store = {
   const yymmdd = (s) => s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10);
   function links(d) {
     const dep = d.dep.slice(0, 10), ret = d.type === "AR" && d.ret ? d.ret.slice(0, 10) : null;
+    // Google Flights : aéroport de départ exact du vol trouvé, mêmes dates, « nonstop » si c'est un direct
+    const from = d.oa || d.o;
     const gf = "https://www.google.com/travel/flights?hl=fr&gl=fr&curr=EUR&q=" +
-      encodeURIComponent(`Flights from ${d.o} to ${d.d} on ${dep}${ret ? ` through ${ret}` : " one way"}`);
+      encodeURIComponent(`${d.stops === 0 && (d.stopsBack ?? 0) === 0 ? "Nonstop flights" : "Flights"} from ${from} to ${d.d} on ${dep}${ret ? ` through ${ret}` : " one way"}`);
     const sky = `https://www.skyscanner.fr/transport/vols/${d.o.toLowerCase()}/${d.d.toLowerCase()}/${yymmdd(dep)}/${ret ? yymmdd(ret) + "/" : ""}` +
       `?adultsv2=1&cabinclass=economy&currency=EUR&rtn=${ret ? 1 : 0}`;
     const kay = `https://www.kayak.fr/flights/${d.o}-${d.d}/${dep}${ret ? "/" + ret : ""}/1adults?sort=price_a`;
     let av = d.av || `https://www.aviasales.com/search/${d.o}${ddmm(dep)}${d.d}${ret ? ddmm(ret) : ""}1`;
     if (MARKER && !av.includes("marker=")) av += (av.includes("?") ? "&" : "?") + "marker=" + encodeURIComponent(MARKER);
-    return { gf, sky, kay, av };
+    return { gf, sky, kay, av, exact: !!d.av };
   }
 
   const fmtDate = (s) => cap(longDate.format(new Date(s.slice(0, 10) + "T00:00:00Z")));
@@ -157,9 +159,11 @@ const store = {
         </div>
         <ul class="facts">${facts}</ul>
         ${stops ? `<span class="tag ${cls}">${stops}</span>` : ""}
-        <a class="go" href="${L.gf}" target="_blank" rel="noopener noreferrer">Réserver sur Google Flights →</a>
-        <div class="alts"><span>Ou réserver via :</span>
-          <a href="${L.av}" target="_blank" rel="noopener noreferrer sponsored">Aviasales</a>
+        ${L.exact
+          ? `<a class="go" href="${L.av}" target="_blank" rel="noopener noreferrer sponsored">Réserver CE vol à ${eur.format(d.price)} →</a>`
+          : `<a class="go" href="${L.gf}" target="_blank" rel="noopener noreferrer">Voir ces dates sur Google Flights →</a>`}
+        <div class="alts"><span>Ou comparer sur :</span>
+          ${L.exact ? `<a href="${L.gf}" target="_blank" rel="noopener noreferrer">Google Flights</a>` : `<a href="${L.av}" target="_blank" rel="noopener noreferrer sponsored">Aviasales</a>`}
           <a href="${L.sky}" target="_blank" rel="noopener noreferrer">Skyscanner</a>
           <a href="${L.kay}" target="_blank" rel="noopener noreferrer">Kayak</a>
         </div>
@@ -191,7 +195,7 @@ const store = {
   const ago = hours < 1 ? "il y a moins d'une heure" : hours < 24 ? `il y a ${hours} heure${hours > 1 ? "s" : ""}` : `il y a ${Math.round(hours / 24)} jour(s)`;
   $("foot").textContent =
     `Prix mis à jour ${ago} (le site se met à jour tout seul toutes les 4 heures). ` +
-    `Prix indicatifs : le tarif définitif s'affiche sur le site de réservation (Google Flights, Aviasales…), où vous payez directement la compagnie ou l'agence.`;
+    `Le bouton « Réserver CE vol » ouvre exactement le billet repéré (mêmes dates, même compagnie) ; sans lui, le bouton ouvre la recherche sur ces dates. Le tarif définitif s'affiche sur le site de réservation, où vous payez directement.`;
 
   refresh();
 })();
