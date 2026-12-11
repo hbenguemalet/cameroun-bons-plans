@@ -34,3 +34,13 @@ $env:TRAVELPAYOUTS_TOKEN="xxx"; node scripts/fetch-deals.mjs
 - Les prix viennent de l'API de données d'Aviasales : ce sont des **prix en cache** issus des recherches récentes d'utilisateurs, pas des tarifs temps réel. Certaines dates lointaines ou certains trajets peuvent donc avoir peu ou pas d'offres. Toujours revérifier avant de réserver (liens Google Flights / Aviasales fournis).
 - Le workflow refuse d'écraser les données si plus de la moitié des requêtes échouent.
 - Le cron GitHub s'exprime en UTC et peut avoir quelques minutes de retard.
+
+## Pourquoi ces fonctionnalités
+Trouver le billet France → Cameroun le moins cher sans comparer cinq sites à la main.
+- **Données Travelpayouts rafraîchies toutes les 4 h (GitHub Actions + Pages)** : un site statique gratuit, toujours à jour, sans serveur.
+- **Aéroports regroupés par ville (Douala ; Yaoundé = YAO + NSI fusionnés)** : on pense en villes, pas en codes IATA.
+- **Graphique « meilleur prix par mois » + filtres dates/prix/compagnie/escales** : voir d'un coup d'œil le bon mois sur 18 mois.
+- **Boutons de réservation par vol (Google Flights, Aviasales, Skyscanner, Kayak)** : vérifier le prix réel sur le site de son choix avec trajet et dates pré-remplis ; le bouton principal pointe sur le vol exact trouvé.
+- **Prix « indicatifs » + bouton « prix actuel »** : les prix viennent du cache Aviasales, pas du temps réel ; on le dit et on renvoie vers le prix du jour.
+- **PWA (sans bouton « Installer ») et interface mobile simplifiée** : usage principal sur téléphone Android.
+- **Caches du service worker isolés** : plusieurs sites sur le même domaine GitHub Pages ne s'écrasent plus mutuellement.
